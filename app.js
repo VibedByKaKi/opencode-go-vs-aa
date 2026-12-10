@@ -68,7 +68,7 @@ async function init(){
   LV=ORDER.filter(l=>D.some(d=>d.points.some(p=>p[0]===l)));state.lv=new Set(LV.filter(l=>DEF.has(l)));state.m=new Set(D.map(d=>d.name));
   $('#levels').insertAdjacentHTML('beforeend',LV.map(l=>`<label><input type="checkbox" data-l="${l}" ${DEF.has(l)?'checked':''}>${l==='Default'?'Single-level models':l}</label>`).join(''));
   $('#models').insertAdjacentHTML('beforeend',D.map(d=>`<label><i style="background:${col(d.name)}"></i><input type="checkbox" data-m="${d.name}" checked>${d.name}</label>`).join(''));
-  $('#upd').textContent='Data refreshed '+new Date(j.updated).toLocaleString()+(j.unmatched?.length?` · not on Artificial Analysis or no cost figure: ${j.unmatched.join(', ')}`:'');
+  $('#upd').textContent='Data refreshed '+new Date(j.updated).toLocaleString()+(j.unmatched?.length?` · omitted (no Artificial Analysis cost figure, or none of its benchmarked levels is offered by OpenCode): ${j.unmatched.join(', ')}`:'');
   draw();
  }catch(e){$('#c').outerHTML=`<p class="s">Could not load data.json (${e.message}).</p>`}
 }

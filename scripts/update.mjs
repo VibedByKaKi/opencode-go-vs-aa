@@ -49,10 +49,19 @@ const matchFamily = ocName => {
 const slugs = new Set(ocModels.flatMap(m => [...matchAA(m.name), ...matchFamily(m.name)].map(r => r.slug)));
 for (const s of slugs) { try { scan(await get(`https://artificialanalysis.ai/models/${s}`)); } catch (e) { console.error(e.message); } }
 
+// --- OpenCode catalog (models.dev): effort levels each Go model actually exposes
+const catalog = (await (await fetch('https://models.dev/api.json', { headers: UA })).json())['opencode-go']?.models ?? {};
+const offered = new Map();
+for (const c of Object.values(catalog)) {
+  const eff = (c.reasoning_options ?? []).find(o => o.type === 'effort')?.values;
+  if (eff?.length) offered.set(norm(c.name.replace(/ Contributor$/, '')), new Set(eff.map(v => v === 'none' ? 'Non-reasoning' : v[0].toUpperCase() + v.slice(1))));
+}
 const models = [], unmatched = [];
 for (const m of ocModels) {
   const pts = new Map();
   for (const r of matchAA(m.name)) { const { level } = parse(r.name); if (!LEVELS.has(level) && level !== 'Default') continue; pts.set(level, [level, +r.ii.toFixed(1), +r.cost.toFixed(4)]); }
+  const off = offered.get(norm(m.name));
+  if (off) for (const [l] of pts) if (l !== 'Default' && !off.has(l)) pts.delete(l);
   if (pts.size) models.push({ ...m, points: [...pts.values()] }); else unmatched.push(m.name);
 }
 writeFileSync('data.json', JSON.stringify({ updated: new Date().toISOString(), models, unmatched }, null, 1));
