@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 const ORDER=["Non-reasoning","Low","Medium","High","Xhigh","Max","Default"];
 const AB={Low:"L",Medium:"M",High:"H",Xhigh:"X",Max:"Max","Non-reasoning":"N",Default:""};
-const DEF=new Set(["Medium","High","Xhigh","Default"]);
+const DEF=new Set(["Medium","High","Xhigh","Max","Default"]);
 let D=[],multi=[],LV=[];const state={plan:0,xs:'log',lines:true,lbl:false,lv:new Set(),m:new Set()};
 const col=n=>{const i=multi.findIndex(d=>d.name===n);return i<0?'var(--gray)':`hsl(${(i*137.5)%360} 62% 52%)`};
 function sync(){document.querySelectorAll('[data-m]').forEach(e=>e.checked=state.m.has(e.dataset.m));document.querySelectorAll('[data-l]').forEach(e=>e.checked=state.lv.has(e.dataset.l))}
@@ -31,12 +31,33 @@ function draw(){
  for(let v=Math.ceil(y0/5)*5;v<=y1;v+=5)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
  s+=`<text x="${(L+W-R)/2}" y="${H-10}" text-anchor="middle">Tasks per month (descending${log?', log':''}) →</text><text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">Intelligence Index ↑</text>`;
  const tips=[];
+const dots=[],names=[],lvls=[];
  rows.forEach(({d,pts})=>{const c=col(d.name);pts.sort((a,b)=>b.t-a.t);
   if(d.multi&&state.lines&&pts.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map(p=>X(p.t)+','+Y(p.ii)).join(' ')}"/>`;
-  pts.forEach(p=>{tips.push(`${p.n}${p.l==='Default'?'':' ('+p.l+')'}: ~${p.t<10?p.t.toFixed(1):Math.round(p.t)} tasks/mo, index ${p.ii}`);
+  pts.forEach(p=>{tips.push(`${p.n}${p.l==='Default'?'':' ('+p.l+')'}: ~${p.t<10?p.t.toFixed(1):Math.round(p.t)} tasks/mo, index ${p.ii}`);dots.push([X(p.t),Y(p.ii)]);
    s+=`<g data-t="${tips.length-1}">`+(d.multi?`<circle cx="${X(p.t)}" cy="${Y(p.ii)}" r="5" fill="${c}" stroke="var(--ring)" stroke-width="2"/>`:`<circle cx="${X(p.t)}" cy="${Y(p.ii)}" r="4.5" fill="none" stroke="${c}" stroke-width="2"/>`)
-   +`<circle cx="${X(p.t)}" cy="${Y(p.ii)}" r="11" fill="transparent"/>`+(d.multi&&state.lbl?`<text class="lv" x="${X(p.t)}" y="${Y(p.ii)-9}" text-anchor="middle">${AB[p.l]}</text>`:'')+`</g>`});
-  const e=pts[pts.length-1];s+=`<text class="${d.multi?'f':''}" x="${X(e.t)+9}" y="${Y(e.ii)+4}" ${d.multi?'':'fill="var(--gray)"'}>${d.name}</text>`});
+   +`<circle cx="${X(p.t)}" cy="${Y(p.ii)}" r="11" fill="transparent"/></g>`;
+   if(d.multi&&state.lbl&&AB[p.l])lvls.push({x:X(p.t),y:Y(p.ii),t:AB[p.l],cls:'lv',w:AB[p.l].length*5.2+2,h:10,c:'var(--ink2)'})});
+  const e=pts[pts.length-1];names.push({x:X(e.t),y:Y(e.ii),t:d.name,cls:d.multi?'f':'',w:d.name.length*(d.multi?6.3:5.4)+2,h:13,c:d.multi?'var(--ink)':'var(--gray)',m:d.multi})});
+ // greedy label placement: try spots at growing distance around each dot, avoid other labels and dots; add a leader line when far
+ const placed=[],hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+ const ANG=[0,180,-35,35,-145,145,-70,70,-110,110,-90,90].map(g=>g*Math.PI/180);
+ let lab='',lead='';
+ [...names.sort((p,q)=>(q.m?1:0)-(p.m?1:0)),...lvls].forEach(l=>{
+  let best=null;
+  for(const r of l.cls==='lv'?[8,14]:[9,20,34,52,76,104,140]){for(const g of ANG){
+   const cx=l.x+Math.cos(g)*(r+l.w/2*Math.abs(Math.cos(g))),cy=l.y+Math.sin(g)*(r+l.h/2*Math.abs(Math.sin(g)));
+   const b=[cx-l.w/2,cy-l.h/2,cx+l.w/2,cy+l.h/2];
+   let bad=b[0]<L-4||b[2]>W-4||b[1]<T||b[3]>H-B+2;
+   for(const q of placed)if(!bad&&hit(b,q))bad=true;
+   for(const [dx,dy] of dots)if(!bad&&hit(b,[dx-7,dy-7,dx+7,dy+7]))bad=true;
+   if(!bad){best={b,cx,cy,r};break}}
+   if(best)break}
+  if(!best){const cx=l.x+9+l.w/2,cy=l.y;best={b:[cx-l.w/2,cy-l.h/2,cx+l.w/2,cy+l.h/2],cx,cy,r:9}}
+  placed.push(best.b);
+  if(best.r>(l.cls==='lv'?8:9)){const lx=Math.max(best.b[0],Math.min(l.x,best.b[2])),ly=Math.max(best.b[1],Math.min(l.y,best.b[3]));lead+=`<line x1="${l.x}" y1="${l.y}" x2="${lx}" y2="${ly}" stroke="${l.c}" stroke-width=".7" opacity=".6"/>`}
+  lab+=`<text class="${l.cls}" x="${best.cx}" y="${best.cy+3.5}" text-anchor="middle" style="fill:${l.c}">${l.t}</text>`});
+ s+=lead+lab;
  $('#c').innerHTML=s;
  $('#c').querySelectorAll('g[data-t]').forEach(g=>{g.onmousemove=e=>{tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-260)+'px';tip.style.top=e.clientY+12+'px';tip.textContent=tips[g.dataset.t]};g.onmouseleave=()=>tip.style.display='none'});
  $('#tb').innerHTML='<tr><th>Model</th><th>Level</th><th>Index</th><th>$/task</th><th>Tasks/mo</th></tr>'+all.sort((a,b)=>b.t-a.t).map(p=>`<tr><td>${p.n}</td><td>${p.l}</td><td>${p.ii}</td><td>${(D.find(d=>d.name===p.n).limits[state.plan]/p.t).toFixed(3)}</td><td>${p.t.toFixed(1)}</td></tr>`).join('');
