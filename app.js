@@ -1,7 +1,8 @@
 const $=s=>document.querySelector(s);
 const ORDER=["Non-reasoning","Low","Medium","High","Xhigh","Max","Default"];
 const AB={Low:"L",Medium:"M",High:"H",Xhigh:"X",Max:"Max","Non-reasoning":"N",Default:""};
-let D=[],multi=[],LV=[];const state={plan:0,xs:'log',lines:true,lbl:true,lv:new Set(),m:new Set()};
+const DEF=new Set(["Medium","High","Xhigh","Default"]);
+let D=[],multi=[],LV=[];const state={plan:0,xs:'log',lines:true,lbl:false,lv:new Set(),m:new Set()};
 const col=n=>{const i=multi.findIndex(d=>d.name===n);return i<0?'var(--gray)':`hsl(${(i*137.5)%360} 62% 52%)`};
 function sync(){document.querySelectorAll('[data-m]').forEach(e=>e.checked=state.m.has(e.dataset.m));document.querySelectorAll('[data-l]').forEach(e=>e.checked=state.lv.has(e.dataset.l))}
 document.addEventListener('change',e=>{const t=e.target;
@@ -43,8 +44,8 @@ function draw(){
 async function init(){
  try{const r=await fetch('data.json?'+Date.now());if(!r.ok)throw new Error(r.status);const j=await r.json();
   D=j.models;D.forEach(d=>d.multi=d.points.length>1);multi=D.filter(d=>d.multi);
-  LV=ORDER.filter(l=>D.some(d=>d.points.some(p=>p[0]===l)));state.lv=new Set(LV);state.m=new Set(D.map(d=>d.name));
-  $('#levels').insertAdjacentHTML('beforeend',LV.map(l=>`<label><input type="checkbox" data-l="${l}" checked>${l==='Default'?'Single-level models':l}</label>`).join(''));
+  LV=ORDER.filter(l=>D.some(d=>d.points.some(p=>p[0]===l)));state.lv=new Set(LV.filter(l=>DEF.has(l)));state.m=new Set(D.map(d=>d.name));
+  $('#levels').insertAdjacentHTML('beforeend',LV.map(l=>`<label><input type="checkbox" data-l="${l}" ${DEF.has(l)?'checked':''}>${l==='Default'?'Single-level models':l}</label>`).join(''));
   $('#models').insertAdjacentHTML('beforeend',D.map(d=>`<label><i style="background:${col(d.name)}"></i><input type="checkbox" data-m="${d.name}" checked>${d.name}</label>`).join(''));
   $('#upd').textContent='Data refreshed '+new Date(j.updated).toLocaleString()+(j.unmatched?.length?` · not on Artificial Analysis or no cost figure: ${j.unmatched.join(', ')}`:'');
   draw();
