@@ -1,3 +1,9 @@
+[![](https://shields.kaki87.net/badge/github.com-main-blue?style=flat&logo=github)](https://github.com/VibedByKaKi/opencode-go-vs-aa)
+[![](https://shields.kaki87.net/github/stars/VibedByKaKi/opencode-go-vs-aa)](https://github.com/VibedByKaKi/opencode-go-vs-aa)
+
+[![](https://shields.kaki87.net/badge/git.kaki87.net-mirror-green?style=flat&logo=forgejo)](https://git.kaki87.net/VibedByKaKi/opencode-go-vs-aa)
+[![](https://shields.kaki87.net/gitea/stars/VibedByKaKi/opencode-go-vs-aa?gitea_url=https%3A%2F%2Fgit.kaki87.net&logo=forgejo)](https://git.kaki87.net/VibedByKaKi/opencode-go-vs-aa)
+
 # OpenCode Go vs Artificial Analysis
 
 Interactive chart: Intelligence Index vs. estimated monthly task allowance for models on the OpenCode Go plans, by reasoning level.
