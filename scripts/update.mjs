@@ -9,7 +9,7 @@ const norm = s => s.toLowerCase().replace(/[^a-z0-9.]/g, '');
 const oc = await get('https://opencode.ai/console/go');
 const ocModels = [];
 for (const row of oc.split('data-layer="model-row"').slice(1)) {
-  const name = row.match(/data-layer="model-name" title="([^"]+)"/)?.[1];
+  const name = row.match(/data-layer="model-name"(?: title="[^"]*")?>([^<]+)</)?.[1]?.trim();
   const lim = row.match(/Go: \$(\d+(?:\.\d+)?); Go Plus: \$(\d+(?:\.\d+)?)/);
   if (name && lim) ocModels.push({ name: name.replace(/ Contributor$/, ''), limits: [+lim[1], +lim[2]] });
 }
@@ -46,7 +46,13 @@ const matchFamily = ocName => {
   const o = norm(ocName);
   return families.filter(f => { const a = norm(f.name); const rest = a.startsWith(o) ? a.slice(o.length) : a.startsWith('tencent' + o) ? a.slice(7 + o.length) : null; return rest !== null && (rest === '' || /^(\d{4}|next)$/.test(rest)); });
 };
+// the page no longer ships a family index, so also guess page slugs from OpenCode names / catalog ids
+const slugify = x => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const slugs = new Set(ocModels.flatMap(m => [...matchAA(m.name), ...matchFamily(m.name)].map(r => r.slug)));
+for (const m of ocModels) {
+  const base = slugify(m.name.replace(/ \d{4}$/, ''));
+  [base, 'tencent-' + base, base + '-next'].forEach(x => slugs.add(x));
+}
 for (const s of slugs) { try { scan(await get(`https://artificialanalysis.ai/models/${s}`)); } catch (e) { console.error(e.message); } }
 
 // --- OpenCode catalog (models.dev): effort levels each Go model actually exposes
