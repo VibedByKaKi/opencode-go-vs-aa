@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T13:36:03.097Z",
+ "updated": "2026-12-16T04:19:32.777Z",
  "models": [
   {
    "name": "Gemini 4 Argon",
@@ -368,6 +368,20 @@
    ]
   },
   {
+   "name": "DeepSeek V4.1 Flash 1214",
+   "limits": [
+    100,
+    200
+   ],
+   "points": [
+    [
+     "Max",
+     40.6,
+     0.8575
+    ]
+   ]
+  },
+  {
    "name": "Hy4 flash",
    "limits": [
     100,
@@ -387,7 +401,6 @@
   "Qwen3.8 Max",
   "Qwen3.7 Plus",
   "LongCat-2.5",
-  "DeepSeek V4.1 Flash 1214",
   "Muse Spark 1.2",
   "Muse Spark 1.3"
  ]
