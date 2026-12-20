@@ -1,5 +1,5 @@
 // Scrapes OpenCode Go limits + Artificial Analysis cost/intelligence and writes data.json
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; opencode-go-vs-aa updater)' };
 const get = async u => { const r = await fetch(u, { headers: UA }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); };
 const LEVELS = new Set(['Low', 'Medium', 'High', 'Xhigh', 'Max', 'Non-reasoning']);
@@ -62,10 +62,20 @@ for (const c of Object.values(catalog)) {
   const eff = (c.reasoning_options ?? []).find(o => o.type === 'effort')?.values;
   if (eff?.length) offered.set(norm(c.name.replace(/ Contributor$/, '')), new Set(eff.map(v => v === 'none' ? 'Non-reasoning' : v[0].toUpperCase() + v.slice(1))));
 }
+// --- previous run: points Artificial Analysis stopped publishing are carried over, with the date they were last seen as a 4th element
+let prev = { models: [] };
+try { prev = JSON.parse(readFileSync('data.json', 'utf8')); } catch {}
+const prevPoints = new Map(prev.models.map(m => [norm(m.name), m.points]));
 const models = [], unmatched = [];
 for (const m of ocModels) {
   const pts = new Map();
   for (const r of matchAA(m.name)) { const { level } = parse(r.name); if (!LEVELS.has(level) && level !== 'Default') continue; pts.set(level, [level, +r.ii.toFixed(1), +r.cost.toFixed(4)]); }
+  // a model that gained effort levels replaces its single-level point, and the reverse
+  const freshDefault = pts.has('Default'), freshLeveled = [...pts.keys()].some(l => l !== 'Default');
+  for (const p of prevPoints.get(norm(m.name)) ?? []) {
+    if (pts.has(p[0]) || (p[0] === 'Default' ? freshLeveled : freshDefault)) continue;
+    pts.set(p[0], p.length > 3 ? p : [...p, prev.updated]);
+  }
   const off = offered.get(norm(m.name));
   if (off) for (const [l] of pts) if (l !== 'Default' && !off.has(l)) pts.delete(l);
   if (pts.size) models.push({ ...m, points: [...pts.values()] }); else unmatched.push(m.name);
