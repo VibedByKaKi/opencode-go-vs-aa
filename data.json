@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T00:33:35.229Z",
+ "updated": "2026-12-22T07:32:12.133Z",
  "models": [
   {
    "name": "Gemini 4 Argon",
@@ -107,7 +107,7 @@
    ],
    "points": [
     [
-     "Default",
+     "Max",
      43.1,
      4.5936
     ]
