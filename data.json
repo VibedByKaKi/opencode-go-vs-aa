@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T07:32:12.133Z",
+ "updated": "2026-12-22T15:52:20.042Z",
  "models": [
   {
    "name": "Gemini 4 Argon",
@@ -443,6 +443,7 @@
  "unmatched": [
   "Kimi K3",
   "Qwen3.8 Max",
+  "Kimi K3.2 Flash",
   "Qwen3.7 Plus",
   "LongCat-2.5",
   "Muse Spark 1.2",
