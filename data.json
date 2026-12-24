@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T02:37:30.524Z",
+ "updated": "2026-12-24T10:19:26.293Z",
  "models": [
   {
    "name": "Gemini 4 Argon",
@@ -452,20 +452,6 @@
      1.1385
     ]
    ]
-  },
-  {
-   "name": "Hy4 flash",
-   "limits": [
-    100,
-    200
-   ],
-   "points": [
-    [
-     "Default",
-     22.3,
-     0.0675
-    ]
-   ]
   }
  ],
  "unmatched": [
@@ -476,6 +462,7 @@
   "DeepSeek V4.1 Flash 1214 Fast",
   "Qwen3.7 Plus",
   "SubQ Savant 1.4",
-  "LongCat-2.5"
+  "LongCat-2.5",
+  "Hy4.1 flash"
  ]
 }
