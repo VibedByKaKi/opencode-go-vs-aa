@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T17:46:23.283Z",
+ "updated": "2026-12-29T01:52:40.945Z",
  "models": [
   {
    "name": "Gemini 4 Argon",
@@ -218,6 +218,16 @@
      "Max",
      43.7,
      1.6389
+    ],
+    [
+     "High",
+     39.5,
+     0.7999
+    ],
+    [
+     "Low",
+     27.9,
+     0.3476
     ]
    ]
   },
@@ -384,8 +394,8 @@
   {
    "name": "SubQ Savant 1.5",
    "limits": [
-    30,
-    120
+    60,
+    240
    ],
    "points": [
     [
@@ -450,6 +460,11 @@
      "High",
      37.4,
      1.1385
+    ],
+    [
+     "Low",
+     35.4,
+     0.7711
     ]
    ]
   }
@@ -461,8 +476,8 @@
   "Qwen3.8 Max",
   "DeepSeek V4.1 Flash 1214 Fast",
   "Qwen3.7 Plus",
-  "SubQ Savant 1.4",
   "LongCat-2.5",
+  "SubQ Savant 1.4",
   "Hy4.1 flash"
  ]
 }
